@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.biobuzz;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-/**
+/*
  * Robot-centric four-wheel mecanum drive with an IMU for heading.
  *
  * Conventions used everywhere in this package:
@@ -55,7 +55,7 @@ public class MecanumDrive {
         imu.resetYaw();
     }
 
-    /** Robot-centric drive. All inputs are roughly -1..1; output is normalized so no wheel exceeds 1. */
+    /* Robot-centric drive. All inputs are roughly -1..1; output is normalized so no wheel exceeds 1. */
     public void drive(double forward, double strafe, double turn) {
         double fl = forward + strafe + turn;
         double bl = forward - strafe + turn;
@@ -83,7 +83,7 @@ public class MecanumDrive {
         imu.resetYaw();
     }
 
-    /**
+    /*
      * Turn command (clockwise-positive, suitable for {@link #drive}) that rotates the robot
      * toward {@code targetHeadingDeg} using a proportional controller.
      */
@@ -92,7 +92,7 @@ public class MecanumDrive {
         return Range.clip(-kP * error, -maxTurn, maxTurn);         // CCW needs negative (CW+) turn
     }
 
-    /** Wraps an angle in degrees into (-180, 180]. */
+    /* Wraps an angle in degrees into (-180, 180]. */
     public static double angleWrap(double degrees) {
         while (degrees > 180) degrees -= 360;
         while (degrees <= -180) degrees += 360;

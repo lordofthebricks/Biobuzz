@@ -242,7 +242,9 @@ public class RobotGyroCatapult extends LinearOpMode {
 
             encoderDrive(0.8, 85, 85,85, 85, 5);
 
-            strafeLeft(.5, -15);
+            encoderDrive(0.8, 23, -23, 23, -23, 5);
+
+           encoderDrive(0.8, -15, -15, -15, -15, 5);
 
             //encoderDrive(driveSpeed, 20, 20, 20, 20, 0.0);
 

@@ -9,10 +9,12 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.hardware.LED;
 
 
 @TeleOp(name = "Teleeop Test 2", group="TEST")
 public class TeleopBLUE extends LinearOpMode {
+
 
     final double MAX_SPEED = 0.8;
     final double STRAFE_SPEED = 0.9;
@@ -68,6 +70,9 @@ public class TeleopBLUE extends LinearOpMode {
         //Rev2mDistanceSensor sensorTimeOfFlight = (Rev2mDistanceSensor) GoalDistance;
        // blink.setPattern(AlliancePattern);
 
+        PrismAnimations.Solid solid = new PrismAnimations.Solid(Color.BLUE);
+        PrismAnimations.RainbowSnakes rainbowSnakes = new PrismAnimations.RainbowSnakes();
+
 
         waitForStart();
 
@@ -111,11 +116,11 @@ public class TeleopBLUE extends LinearOpMode {
             robot.rightFront.setPower(-rf);
             robot.rightBack.setPower(-rb);
 
-            telemetry.addData("LF", robot.leftFront.getVelocity());
+           /* telemetry.addData("LF", robot.leftFront.getVelocity());
             telemetry.addData("LB", robot.leftBack.getVelocity());
             telemetry.addData("RF",robot.rightFront.getVelocity());
             telemetry.addData("RB", robot.rightBack.getVelocity());
-            telemetry.update();
+            telemetry.update();  */
 
             // Use gamepad buttons to move catapult arm up (B) and down (A)
             if (gamepad1.right_trigger>= 0.9)
@@ -135,6 +140,33 @@ public class TeleopBLUE extends LinearOpMode {
                 robot.intake1.setPower(-0.6);
             } else {
                 robot.intake1.setPower(0);
+            }
+
+            if(gamepad2.a){
+                /*
+                 * Here we insert and update the animation to the Prism, this by default does not
+                 * save it to an Artboard, it just starts the Animation playing. If you have
+                 * already inserted an animation at a layer height, you can instead call
+                 * .updateAnimationFromIndex(LayerHeight.LAYER_0) to update an animation at a
+                 * specific layer height without overwriting it completely.
+                 */
+                robot.LED.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, solid);
+                robot.LED.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_1,rainbowSnakes);
+            }
+
+            if(gamepad2.b){
+                /*
+                 * Clearing the animation doesn't erase any saved Artboards, but it removes all the
+                 * currently displayed animations.
+                 */
+                robot.LED.clearAllAnimations();
+            }
+
+            if(gamepad2.y){
+                /*
+                 * Here we save the animation we are currently displaying to Artboard 0.
+                 */
+                robot.LED.saveCurrentAnimationsToArtboard(GoBildaPrismDriver.Artboard.ARTBOARD_0);
             }
 
 

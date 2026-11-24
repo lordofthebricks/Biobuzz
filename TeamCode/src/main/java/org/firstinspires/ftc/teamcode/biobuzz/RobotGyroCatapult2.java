@@ -234,15 +234,17 @@ public class RobotGyroCatapult2 extends LinearOpMode {
 
             sleep(20000);
 
-            encoderDrive(0.8, 20, 20, 20, 20, 5);
+            encoderDrive(0.8, 18, 18, 18, 18, 5);
 
-            strafeRight(.5, 40);
+            encoderDrive(0.8, -23, 23, -23, 23, 5);
 
-           encoderDrive(0.8, 65, 65,65, 65, 5);
+            encoderDrive(0.8, -45, -45, -45, -45, 5);
 
-            strafeRight(.5, 15);
+          // encoderDrive(0.8, 65, 65,65, 65, 5);
 
-            encoderDrive(driveSpeed, 20, 20, 20, 20, 0.0);
+           // strafeRight(.5, 15);
+
+           // encoderDrive(driveSpeed, 20, 20, 20, 20, 0.0);
 
 
             telemetry.addData("Path", "Complete");

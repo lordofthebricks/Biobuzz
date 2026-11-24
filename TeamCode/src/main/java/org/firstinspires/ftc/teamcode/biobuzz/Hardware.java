@@ -27,6 +27,8 @@ public class Hardware {
     //public DcMotor kickstand;
     public DcMotor catapult;
 
+    public GoBildaPrismDriver LED;
+
     public DistanceSensor ballDistance;
    // public RevBlinkinLedDriver blink;
    // public RevBlinkinLedDriver.BlinkinPattern pattern;
@@ -88,7 +90,9 @@ public class Hardware {
             catapult = hwMap.get(DcMotor.class, "catapult"); //Expansion Hub Motor Hub 0
           //  kickstand = hwMap.get(DcMotor.class, "kick"); //Expansion Hub Motor Hub 0
             ballDistance =  hwMap.get(DistanceSensor.class, "ballDistance");
-          //  blink =  hwMap.get(RevBlinkinLedDriver.class, "blink");
+            LED = hwMap.get(GoBildaPrismDriver.class, "LED");
+
+            //  blink =  hwMap.get(RevBlinkinLedDriver.class, "blink");
 
             /* The next two lines define Hub orientation.
              * The Default Orientation (shown) is when a hub is mounted horizontally with the printed logo pointing UP and the USB port pointing FORWARD.
