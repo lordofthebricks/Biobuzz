@@ -4,12 +4,20 @@ import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.I
 
 import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.LLStatus;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.LED;
+
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+
+import java.util.List;
 
 
 @TeleOp(name = "Teleeop Test 2", group="TEST")
@@ -61,6 +69,9 @@ public class TeleopBLUE extends LinearOpMode {
         Hardware robot = new Hardware(this);
         robot.init(hardwareMap);
 
+        robot.limelight.setPollRateHz(100); // This sets how often we ask Limelight for data (100 times per second)
+        robot.limelight.start(); // This tells Limelight to start looking!
+
         //blink =  hardwareMap.get(RevBlinkinLedDriver.class, "blink");
 
         //intake1=hardwareMap.get(CRServo.class,"intake");
@@ -73,11 +84,54 @@ public class TeleopBLUE extends LinearOpMode {
         PrismAnimations.Solid solid = new PrismAnimations.Solid(Color.BLUE);
         PrismAnimations.RainbowSnakes rainbowSnakes = new PrismAnimations.RainbowSnakes();
 
+        telemetry.setMsTransmissionInterval(11);
+
+        telemetry.update();
+
+        robot.limelight.pipelineSwitch(2);
+
+        robot.limelight.start();
+
 
         waitForStart();
 
         while (opModeIsActive()) {
 
+            LLStatus status = robot.limelight.getStatus();
+            telemetry.addData("Name", "%s",
+                    status.getName());
+            telemetry.addData("LL", "Temp: %.1fC, CPU: %.1f%%, FPS: %d",
+                    status.getTemp(), status.getCpu(),(int)status.getFps());
+            telemetry.addData("Pipeline", "Index: %d, Type: %s",
+                    status.getPipelineIndex(), status.getPipelineType());
+            telemetry.update();
+
+            LLResult result = robot.limelight.getLatestResult();
+            if (result.isValid()) {
+                // Access general information
+                Pose3D botpose = result.getBotpose();
+                double captureLatency = result.getCaptureLatency();
+                double targetingLatency = result.getTargetingLatency();
+                double parseLatency = result.getParseLatency();
+                telemetry.addData("LL Latency", captureLatency + targetingLatency);
+                telemetry.addData("Parse Latency", parseLatency);
+                telemetry.addData("PythonOutput", java.util.Arrays.toString(result.getPythonOutput()));
+
+                telemetry.addData("tx", result.getTx());
+                telemetry.addData("txnc", result.getTxNC());
+                telemetry.addData("ty", result.getTy());
+                telemetry.addData("tync", result.getTyNC());
+
+                telemetry.addData("Botpose", botpose.toString());
+
+                telemetry.update();
+                // Access fiducial results
+                List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
+                for (LLResultTypes.FiducialResult fr : fiducialResults) {
+                    telemetry.addData("Fiducial", "ID: %d, Family: %s, X: %.2f, Y: %.2f", fr.getFiducialId(), fr.getFamily(), fr.getTargetXDegrees(), fr.getTargetYDegrees());
+                    telemetry.update();
+                }
+            }
             //distance = robot.ballDistance.getDistance(INCH);
            //telemetry.addData("BALL DISTANCE: ", distance);
            //telemetry.update();
@@ -125,7 +179,7 @@ public class TeleopBLUE extends LinearOpMode {
             // Use gamepad buttons to move catapult arm up (B) and down (A)
             if (gamepad1.right_trigger>= 0.9)
             {
-                robot.catapult.setPower(-CATAPULT_ARM_UP_POWER);
+                robot.catapult.setPower(CATAPULT_ARM_UP_POWER);
             } else {
                 robot.catapult.setPower(0.0);
             }
@@ -142,31 +196,32 @@ public class TeleopBLUE extends LinearOpMode {
                 robot.intake1.setPower(0);
             }
 
-            if(gamepad2.a){
-                /*
+            /*if(gamepad2.a){
+
                  * Here we insert and update the animation to the Prism, this by default does not
                  * save it to an Artboard, it just starts the Animation playing. If you have
                  * already inserted an animation at a layer height, you can instead call
                  * .updateAnimationFromIndex(LayerHeight.LAYER_0) to update an animation at a
                  * specific layer height without overwriting it completely.
-                 */
+
                 robot.LED.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, solid);
                 robot.LED.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_1,rainbowSnakes);
             }
 
             if(gamepad2.b){
-                /*
+
                  * Clearing the animation doesn't erase any saved Artboards, but it removes all the
                  * currently displayed animations.
-                 */
+
                 robot.LED.clearAllAnimations();
             }
 
             if(gamepad2.y){
                 /*
                  * Here we save the animation we are currently displaying to Artboard 0.
-                 */
+
                 robot.LED.saveCurrentAnimationsToArtboard(GoBildaPrismDriver.Artboard.ARTBOARD_0);
+                */
             }
 
 
@@ -232,7 +287,7 @@ public class TeleopBLUE extends LinearOpMode {
     /*public double getDistance(){
         return GoalDistance.getDistance(INCH);
     }*/
-}
+
 
 
 
