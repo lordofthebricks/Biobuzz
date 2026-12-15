@@ -22,6 +22,21 @@ public class MainTeleop extends LinearOpMode {
     final double SLOW_STRAFE_SPEED = 0.4;
     final double STRAFE_THRESHOLD = 0.8;
     final double CATAPULT_ARM_UP_POWER = 1.0;  //Catapult Arm
+    // Ball counting
+    // Pollen gate servo positions
+    final double SERVO_UP = 0.20;
+    final double SERVO_DOWN = 0.75;
+    int ballCount = 0;
+
+    //final double BALL_DETECT_DISTANCE = 2.0; // Inches
+    //final double BALL_CLEAR_DISTANCE = 2.5;  // Inches
+
+    //final long BALL_DEBOUNCE_TIME = 200; // Milliseconds
+
+   // boolean ballInSensor = false;
+   // boolean ballCounted = false;
+
+    //long ballDetectionStart = 0;
 
     Hardware robot =
             new Hardware(this);
@@ -52,6 +67,7 @@ public class MainTeleop extends LinearOpMode {
     //robot.tilt.setTargetPosition(robot.tilt.getCurrentPosition());
     //robot.slide.setTargetPosition(robot.slide.getCurrentPosition());
     //  }
+
 
 
     @Override
@@ -183,23 +199,49 @@ public class MainTeleop extends LinearOpMode {
             telemetry.update();  */
 
             // Use gamepad buttons to move catapult arm up (B) and down (A)
+            // CATAPULT AND POLLEN GATE
+
             if (gamepad1.right_trigger >= 0.9) {
+
+                // Move catapult to launch
                 robot.catapult.setPower(CATAPULT_ARM_UP_POWER);
+
+
             } else {
-                robot.catapult.setPower(0.0);
+
+                // Stop catapult
+                robot.catapult.setPower(0);
+
             }
 
-            //Intake
-            if (gamepad1.right_bumper) {
-                robot.intake1.setPower(0.8);
-                distance = robot.ballDistance.getDistance(INCH);
-                telemetry.addData("BALL DISTANCE: ", distance);
-                telemetry.update();
-            } else if (gamepad1.left_bumper) {            //Outtake
+            // Read ball sensor
+            distance = robot.ballSensor.getDistance(INCH);
+
+            long currentTime = System.currentTimeMillis();
+
+// Intake
+            if (gamepad1.left_bumper) {
+
+                // Manual outtake always remains available
                 robot.intake1.setPower(-0.6);
+
+            } else if (gamepad1.right_bumper && ballCount < 4) {
+
+                // Run intake
+                robot.intake1.setPower(0.8);
+
             } else {
+
+                // Stop intake when released or when 4 balls are collected
                 robot.intake1.setPower(0);
+
             }
+
+// Telemetry
+            telemetry.addData("Ball Distance", "%.2f inches", distance);
+            telemetry.addData("Balls Collected", "%d / 4", ballCount);
+            telemetry.addData("Intake Full", ballCount >= 4);
+            telemetry.update();
 
             if (gamepad2.a) {
 

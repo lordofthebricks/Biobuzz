@@ -93,7 +93,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  *  Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
 
-@Autonomous(name="Auto_Shoot_Leave_Park", group="COMPETITION")
+@Autonomous(name="1st Tip then park", group="COMPETITION")
 //@Disabled
 public class Auto1stTip extends LinearOpMode {
 
@@ -116,7 +116,7 @@ public class Auto1stTip extends LinearOpMode {
     private int leftBackTarget = 0;
     private int rightBackTarget = 0;
     private double IdealGoalDistance = 15.5;  //How far should we be away from the goal to shoot?
-    private final int setPause = 250;
+    private final int setPause = 325;
     private double distance;
 
     private ElapsedTime runtime = new ElapsedTime();
@@ -240,19 +240,41 @@ public class Auto1stTip extends LinearOpMode {
             //runtime.reset()
 
             //encoderCatapult(-1, 90, 20);
-            encoderDrive(0.8, 8, 8, 8, 8, 5);
+            encoderDrive(0.6, 4, 4, 4, 4, 5);
 
             invokeCatapult(4, setPause); //setPause = the number of ticks to wait until the next fire.
 
-            strafeLeft(.5, -40);
+            //turn 180
+            encoderDrive(0.9, 48, -48, 48, -48, 4);
 
-            encoderDrive(0.8, 80, 80, 80, 80, 5);
+            // go to garden
+            strafeLeft(0.9, 58);
 
-            encoderDrive(0.8, 26, -26, 26, -26, 5);
+            //go towards pollen
+            encoderDrive(1, 13, 13, 13, 13, 2);
 
-            encoderDrive(.8, -10, -10, -10, -10, 5);
-            //strafeLeft(.6, -40);
+            //intake
+            runIntakeForTime(0.7, 1.5);
 
+            encoderDrive(1,-1,-1,-1,-1,1);
+
+            strafeLeft(0.6, 3);
+
+            encoderDrive(0.8,4,4,4,4,1);
+
+            runIntakeForTime(0.7,1);
+
+            //go backwards
+            encoderDrive(0.8, -10, -10, -10, -10, 2);
+
+            //align to go to other side
+            strafeLeft(1, -13);
+
+            //go backward to other side
+            encoderDrive(0.8, -76, -76, -76, -76, 5);
+
+            //go park
+            strafeLeft(1, 25);
 
             //encoderDrive(driveSpeed, 20, 20, 20, 20, 0.0);
 
@@ -389,6 +411,8 @@ public class Auto1stTip extends LinearOpMode {
         robot.catapult.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         robot.catapult.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
+        robot.intake1.setPower(0.8);
+
         // Fire motor 3 times
         for (int i = 0; i < interations; i++) {
             // Set target position (example: 1000 ticks forward)
@@ -464,6 +488,23 @@ public class Auto1stTip extends LinearOpMode {
         }
     }
 
+    public void runIntakeForTime(double power, double seconds) {
+        ElapsedTime intakeTimer = new ElapsedTime();
+
+        // Start the intake (positive = in, negative = out)
+        robot.intake1.setPower(power);
+
+        intakeTimer.reset();
+
+        // Wait until the time is up while keeping the OpMode responsive
+
+        while (opModeIsActive() && intakeTimer.seconds() < seconds){
+            robot.intake1.setPower(power);
+        }
+
+        // Stop the intake
+        robot.intake1.setPower(0);
+    }
 
     private void sendTelemetry(boolean straight) {
 

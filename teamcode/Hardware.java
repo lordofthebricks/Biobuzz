@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+//import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DigitalChannelImpl;
@@ -17,7 +18,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.Servo;
+//import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
@@ -36,11 +37,14 @@ public class Hardware {
 
     public GoBildaPrismDriver LED;
 
-    public DistanceSensor ballDistance;
+    public DistanceSensor ballSensor;
 
     public Limelight3A limelight;
 
     public DistanceSensor perimeter_sensor;
+
+    //public Servo pollenGate;
+
 
    // public RevBlinkinLedDriver blink;
    // public RevBlinkinLedDriver.BlinkinPattern pattern;
@@ -101,10 +105,12 @@ public class Hardware {
             rightFront = hwMap.get(DcMotorEx.class, "rightFront"); //Control Motor Hub 0
             catapult = hwMap.get(DcMotor.class, "catapult"); //Expansion Hub Motor Hub 0
           //  kickstand = hwMap.get(DcMotor.class, "kick"); //Expansion Hub Motor Hub 0
-            ballDistance =  hwMap.get(DistanceSensor.class, "ball_sensor");
+           // ballDistance =  hwMap.get(DistanceSensor.class, "ball_sensor");
             limelight = hwMap.get(Limelight3A.class, "limelight");
            LED = hwMap.get(GoBildaPrismDriver.class, "prism");
            perimeter_sensor = hwMap.get(DistanceSensor.class, "perimeter_sensor");
+           ballSensor= hwMap.get(DistanceSensor.class, "ball_sensor");
+            //pollenGate = hwMap.get(Servo.class, "pollenGate");
 
             //  blink =  hwMap.get(RevBlinkinLedDriver.class, "blink");
 
