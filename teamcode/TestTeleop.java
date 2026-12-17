@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
+import org.firstinspires.ftc.teamcode.Prism.Color;
+import org.firstinspires.ftc.teamcode.Prism.GoBildaPrismDriver;
+import org.firstinspires.ftc.teamcode.Prism.PrismAnimations;
+
 import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.INCH;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
