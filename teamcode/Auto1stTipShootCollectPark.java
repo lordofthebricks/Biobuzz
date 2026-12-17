@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 // From the 1st tip: shoot preloads, turn 180 (IMU), collect pollen in the garden, cross the field, park.
 // Init: gamepad1 A = 5 s start delay, B = no delay. Negative distance = reverse; positive heading = CCW.
@@ -34,8 +35,20 @@ public class Auto1stTipShootCollectPark extends LinearOpMode {
     // ---------- Intake ----------
     static final double INTAKE_POWER = 0.7;
 
+    // ---------- Ball counting (ball_sensor). Same thresholds as LedController. ----------
+    static final int MAX_BALLS = 4;
+    static final double BALL_DETECT_CM = 4.0;     // Ball counted when it reads closer than this...
+    static final double BALL_CLEAR_CM = 6.0;      // ...and the counter re-arms once it reads farther than this.
+    static final double BALL_DEBOUNCE_S = 0.15;   // Ignore re-triggers right after a count.
+
     // ---------- Strafing ----------
     static final double STRAFE_TIMEOUT_S = 4.0;
+
+    // ---------- Parking (perimeter_sensor faces the positive-strafe side) ----------
+    static final double PARK_WALL_STOP_IN = 3.0;  // Stop this far from the wall.
+    static final double PARK_SLOW_ZONE_IN = 12.0; // Slow down once the wall is this close.
+    static final double PARK_FAST_SPEED = 0.6;
+    static final double PARK_SLOW_SPEED = 0.25;
 
     // ---------- Path distances (inches). Positive strafe = old strafeLeft() direction. ----------
     static final double SHOOT_POSITION_FORWARD_IN = 4;
@@ -47,13 +60,16 @@ public class Auto1stTipShootCollectPark extends LinearOpMode {
     static final double GARDEN_EXIT_IN = -10;
     static final double CROSS_ALIGN_STRAFE_IN = -13;
     static final double CROSS_FIELD_IN = -76;
-    static final double PARK_STRAFE_IN = 25;
+    static final double PARK_STRAFE_IN = 25;      // Max park strafe; normally the wall sensor stops it first.
 
     private final Hardware robot = new Hardware(this);
     private final ElapsedTime matchTimer = new ElapsedTime(); // Time since start. Never reset mid-path.
     private final ElapsedTime moveTimer = new ElapsedTime();  // Timeout timer for individual moves.
+    private final ElapsedTime ballDebounce = new ElapsedTime();
 
     private boolean addDelay = false;
+    private int ballCount = 0;           // Balls collected since the catapult emptied the robot.
+    private boolean ballPresent = false; // True while a ball is in front of ball_sensor.
 
     @Override
     public void runOpMode() {
@@ -88,23 +104,26 @@ public class Auto1stTipShootCollectPark extends LinearOpMode {
         turnToHeading(-90);
         turnToHeading(-180);
 
-        // ---- Go to the garden and collect pollen ----
+        // ---- Go to the garden and collect pollen (intake stops at MAX_BALLS) ----
         strafe(0.9, GARDEN_STRAFE_IN);
         driveStraight(1.0, GARDEN_APPROACH_IN, 2);
-        runIntakeForTime(INTAKE_POWER, 1.5);
+        intakeUntilFull(INTAKE_POWER, 1.5);
 
+        // Second grab: always drive it so the rest of the path lines up; intake only if not full.
         driveStraight(1.0, FIRST_BACKOFF_IN, 1);
         strafe(0.6, SECOND_PICK_STRAFE_IN);
         driveStraight(0.8, SECOND_PICK_FORWARD_IN, 1);
-        runIntakeForTime(INTAKE_POWER, 1.0);
+        intakeUntilFull(INTAKE_POWER, 1.0);
 
-        // ---- Cross the field and park ----
+        // ---- Cross the field and park (wall sensor stops the park strafe) ----
         driveStraight(0.8, GARDEN_EXIT_IN, 2);
         strafe(1.0, CROSS_ALIGN_STRAFE_IN);
         driveStraight(0.8, CROSS_FIELD_IN, 5);
-        strafe(1.0, PARK_STRAFE_IN);
+        strafeToWall(PARK_STRAFE_IN);
 
         telemetry.addData("Path", "Complete");
+        telemetry.addData("Balls collected", "%d / %d", ballCount, MAX_BALLS);
+        telemetry.addData("Wall distance (in)", "%.1f", wallDistanceInches());
         telemetry.addData("Match time (s)", "%.1f", matchTimer.seconds());
         telemetry.update();
     }
@@ -152,25 +171,56 @@ public class Auto1stTipShootCollectPark extends LinearOpMode {
     private void strafe(double speed, double inches) {
         if (!opModeIsActive()) return;
 
-        int counts = inchesToCounts(inches);
-        int lfTarget = robot.leftFront.getCurrentPosition() + counts;
-        int rfTarget = robot.rightFront.getCurrentPosition() - counts;
-        int lbTarget = robot.leftBack.getCurrentPosition() - counts;
-        int rbTarget = robot.rightBack.getCurrentPosition() + counts;
-
-        setDriveTargets(lfTarget, rfTarget, lbTarget, rbTarget);
-        setDriveMode(DcMotor.RunMode.RUN_TO_POSITION);
-
-        moveTimer.reset();
-        setDrivePower(Math.abs(speed));
-
+        int[] t = startStrafe(speed, inches);
         while (opModeIsActive() && moveTimer.seconds() < STRAFE_TIMEOUT_S && anyDriveMotorBusy()) {
             telemetry.addData("Motion", "Strafe %.1f in", inches);
-            reportDrivePositions(lfTarget, rfTarget, lbTarget, rbTarget);
+            reportDrivePositions(t[0], t[1], t[2], t[3]);
             telemetry.update();
         }
 
         stopAndReturnToEncoderMode();
+    }
+
+    // Park: strafe (positive direction) toward the wall, slowing near it, and stop PARK_WALL_STOP_IN away.
+    // maxInches caps the move in case the sensor never sees the wall.
+    private void strafeToWall(double maxInches) {
+        if (!opModeIsActive()) return;
+
+        int[] t = startStrafe(PARK_FAST_SPEED, maxInches);
+        double wall = wallDistanceInches();
+        while (opModeIsActive() && moveTimer.seconds() < STRAFE_TIMEOUT_S && anyDriveMotorBusy()
+                && wall > PARK_WALL_STOP_IN) {
+            setDrivePower(wall < PARK_SLOW_ZONE_IN ? PARK_SLOW_SPEED : PARK_FAST_SPEED);
+
+            telemetry.addData("Motion", "Park: strafing to wall");
+            telemetry.addData("Wall distance (in)", "%.1f (stop at %.1f)", wall, PARK_WALL_STOP_IN);
+            reportDrivePositions(t[0], t[1], t[2], t[3]);
+            telemetry.update();
+
+            wall = wallDistanceInches();
+        }
+
+        stopAndReturnToEncoderMode();
+    }
+
+    // Set strafe targets, switch to RUN_TO_POSITION and start moving. Returns targets {LF, RF, LB, RB}.
+    private int[] startStrafe(double speed, double inches) {
+        int counts = inchesToCounts(inches);
+        int[] t = {
+                robot.leftFront.getCurrentPosition() + counts,
+                robot.rightFront.getCurrentPosition() - counts,
+                robot.leftBack.getCurrentPosition() - counts,
+                robot.rightBack.getCurrentPosition() + counts};
+
+        setDriveTargets(t[0], t[1], t[2], t[3]);
+        setDriveMode(DcMotor.RunMode.RUN_TO_POSITION);
+        moveTimer.reset();
+        setDrivePower(Math.abs(speed));
+        return t;
+    }
+
+    private double wallDistanceInches() {
+        return robot.perimeter_sensor.getDistance(DistanceUnit.INCH);
     }
 
     // Turn in place to an absolute heading (degrees from start heading) using the IMU.
@@ -250,17 +300,31 @@ public class Auto1stTipShootCollectPark extends LinearOpMode {
         robot.intake1.setPower(0);
     }
 
-    /** Run the intake at the given power (positive = in) for the given time, then stop it. */
-    private void runIntakeForTime(double power, double seconds) {
-        if (!opModeIsActive()) return;
+    // Run the intake until MAX_BALLS are counted or time runs out. Does nothing if already full.
+    private void intakeUntilFull(double power, double seconds) {
+        if (!opModeIsActive() || ballCount >= MAX_BALLS) return;
 
         robot.intake1.setPower(power);
         moveTimer.reset();
-        while (opModeIsActive() && moveTimer.seconds() < seconds) {
+        while (opModeIsActive() && moveTimer.seconds() < seconds && ballCount < MAX_BALLS) {
+            updateBallCount();
+            telemetry.addData("Balls", "%d / %d", ballCount, MAX_BALLS);
             telemetry.addData("Intake", "%.1f s left", seconds - moveTimer.seconds());
             telemetry.update();
         }
         robot.intake1.setPower(0);
+    }
+
+    // Count each ball once as it passes ball_sensor: count on arrival, re-arm once the path is clear.
+    private void updateBallCount() {
+        double cm = robot.ballSensor.getDistance(DistanceUnit.CM);
+        if (!ballPresent && cm < BALL_DETECT_CM && ballDebounce.seconds() > BALL_DEBOUNCE_S) {
+            ballPresent = true;
+            ballCount++;
+            ballDebounce.reset();
+        } else if (ballPresent && cm > BALL_CLEAR_CM) {
+            ballPresent = false;
+        }
     }
 
     // =====================================================================================
