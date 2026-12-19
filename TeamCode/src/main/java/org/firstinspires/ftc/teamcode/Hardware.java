@@ -1,22 +1,29 @@
 package org.firstinspires.ftc.teamcode;
 
+import org.firstinspires.ftc.teamcode.Prism.GoBildaPrismDriver;
+
 import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
-import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+//import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DigitalChannelImpl;
-import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.LLStatus;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.Servo;
+//import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 
 public class Hardware {
 
@@ -29,7 +36,15 @@ public class Hardware {
 
     public GoBildaPrismDriver LED;
 
-    public DistanceSensor ballDistance;
+    public DistanceSensor ballSensor;
+
+    public Limelight3A limelight;
+
+    public DistanceSensor perimeter_sensor;
+
+    //public Servo pollenGate;
+
+
    // public RevBlinkinLedDriver blink;
    // public RevBlinkinLedDriver.BlinkinPattern pattern;
 
@@ -63,12 +78,12 @@ public class Hardware {
     //CATAPULT
 
    // public static final double     COUNTS_PER_CATAPULT_MOTOR_REV    = 1425.1 ;   // eg: GoBILDA 117 RPM Yellow Jacket
-    public static final double     COUNTS_PER_CATAPULT_MOTOR_REV    = 103.8 ;   // eg: GoBILDA 1620 RPM Yellow Jacket
+    public static final double     COUNTS_PER_CATAPULT_MOTOR_REV    = 1992.6 ;   // eg: GoBILDA 84 RPM Yellow Jacket
 
     public static final double     CATAPULT_GEAR_REDUCTION    = 28.0 ;     // No External Gearing.
     public static final double     CATAPULT_WHEEL_DIAMETER_INCHES   = 1.0 ;     // For figuring circumference
-    public static final double     COUNTS_PER_CATAPULT_INCH         = (COUNTS_PER_MOTOR_REV * DRIVE_GEAR_REDUCTION) /
-            (WHEEL_DIAMETER_INCHES * 3.1415);
+    public static final double     COUNTS_PER_CATAPULT_INCH         = (COUNTS_PER_CATAPULT_MOTOR_REV * CATAPULT_GEAR_REDUCTION) /
+            (CATAPULT_WHEEL_DIAMETER_INCHES * 3.1415);
 
     //   public static final double SLIDE_TICKS_PER_INCH = SLIDE_TICKS_PER_REV/(Math.PI * SLIDE_PULLY_DIAMETER);
  //   public static final double TILT_TICKS_PER_INCH = TILT_TICKS_PER_REV * 0.2/(Math.PI * 1.0);
@@ -89,8 +104,12 @@ public class Hardware {
             rightFront = hwMap.get(DcMotorEx.class, "rightFront"); //Control Motor Hub 0
             catapult = hwMap.get(DcMotor.class, "catapult"); //Expansion Hub Motor Hub 0
           //  kickstand = hwMap.get(DcMotor.class, "kick"); //Expansion Hub Motor Hub 0
-            ballDistance =  hwMap.get(DistanceSensor.class, "ballDistance");
-            LED = hwMap.get(GoBildaPrismDriver.class, "LED");
+           // ballDistance =  hwMap.get(DistanceSensor.class, "ball_sensor");
+            limelight = hwMap.get(Limelight3A.class, "limelight");
+           LED = hwMap.get(GoBildaPrismDriver.class, "prism");
+           perimeter_sensor = hwMap.get(DistanceSensor.class, "perimeter_sensor");
+           ballSensor= hwMap.get(DistanceSensor.class, "ball_sensor");
+            //pollenGate = hwMap.get(Servo.class, "pollenGate");
 
             //  blink =  hwMap.get(RevBlinkinLedDriver.class, "blink");
 

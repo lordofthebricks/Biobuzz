@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+
+# Gradle / build output
+.gradle/
+build/

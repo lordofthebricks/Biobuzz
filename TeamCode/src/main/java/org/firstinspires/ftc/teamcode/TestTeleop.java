@@ -19,8 +19,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
-import java.util.List;
-
 
 @TeleOp(name = "Test Teleop", group="TEST")
 public class TestTeleop extends LinearOpMode {
